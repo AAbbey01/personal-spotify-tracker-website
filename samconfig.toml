@@ -1,0 +1,14 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "Spot-Tracker"
+resolve_s3 = true
+s3_prefix = "Spot-Tracker"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+disable_rollback = true
+parameter_overrides = "CsvBucketName=\"mv-spotify-csv-bucket\" SpotifyRedirectUri=\"127.0.0.1:8000/callback\""
+image_repositories = []
+
+[default.global.parameters]
+region = "us-east-1"

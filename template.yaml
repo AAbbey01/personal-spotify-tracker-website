@@ -1,0 +1,177 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Spotify tracker API and scheduled tracker using Lambda and S3.
+
+Parameters:
+  CsvBucketName:
+    Type: String
+    Description: S3 bucket name for CSV storage and token cache
+  SpotifyClientId:
+    Type: String
+    NoEcho: true
+  SpotifyClientSecret:
+    Type: String
+    NoEcho: true
+  SpotifyRedirectUri:
+    Type: String
+    Description: Redirect URI used for Spotify OAuth
+
+Resources:
+  SpotifyApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambda_app.handler
+      Runtime: python3.14
+      Timeout: 20
+      MemorySize: 256
+      Environment:
+        Variables:
+          CSV_BUCKET: !Ref CsvBucketName
+          CSV_PREFIX: csvs
+          SPOTIFY_CLIENT_ID: !Ref SpotifyClientId
+          SPOTIFY_CLIENT_SECRET: !Ref SpotifyClientSecret
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - s3:GetObject
+                - s3:ListBucket
+              Resource:
+                - !Sub 'arn:aws:s3:::${CsvBucketName}'
+                - !Sub 'arn:aws:s3:::${CsvBucketName}/*'
+      Events:
+        ApiProxy:
+          Type: Api
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+
+  SpotifyTrackerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambda_tracker.handler
+      Runtime: python3.14
+      Timeout: 60
+      MemorySize: 256
+      Environment:
+        Variables:
+          CSV_BUCKET: !Ref CsvBucketName
+          CSV_PREFIX: csvs
+          TRACKER_POLL_INTERVAL_SECONDS: "10"
+          TRACKER_RUN_SECONDS: "55"
+          TRACKER_SAME_PLAY_TOLERANCE_MS: "30000"
+          TRACKER_RECENT_DUPLICATE_SCAN_ROWS: "50"
+          SPOTIFY_CACHE_S3_KEY: spotify_token_cache.json
+          SPOTIFY_CACHE_PATH: /tmp/.spotify_token_cache.json
+          SPOTIFY_SCOPE: "user-read-playback-state user-read-currently-playing"
+          SPOTIFY_CLIENT_ID: !Ref SpotifyClientId
+          SPOTIFY_CLIENT_SECRET: !Ref SpotifyClientSecret
+          SPOTIFY_REDIRECT_URI: !Ref SpotifyRedirectUri
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - s3:GetObject
+                - s3:PutObject
+                - s3:DeleteObject
+                - s3:ListBucket
+              Resource:
+                - !Sub 'arn:aws:s3:::${CsvBucketName}'
+                - !Sub 'arn:aws:s3:::${CsvBucketName}/*'
+      Events:
+        TrackSchedule:
+          Type: Schedule
+          Properties:
+            Schedule: rate(1 minute)
+            Name: SpotifyTrackerSchedule
+
+  SpotifyWebBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      
+
+  SpotifyWebBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SpotifyWebBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudFrontRead
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: 's3:GetObject'
+            Resource: !Sub '${SpotifyWebBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${SpotifyWebDistribution}'
+
+  SpotifyWebOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-spotify-web-oac'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  SpotifyWebResponseHeadersPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub '${AWS::StackName}-spotify-web-response-headers'
+        Comment: 'Add no-cache response headers for the static website'
+        CustomHeadersConfig:
+          Items:
+            - Header: 'Cache-Control'
+              Value: 'no-cache, no-store, must-revalidate'
+              Override: true
+
+  SpotifyWebDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        Origins:
+          - Id: SpotifyWebOrigin
+            DomainName: !GetAtt SpotifyWebBucket.RegionalDomainName
+            S3OriginConfig: {}
+            OriginAccessControlId: !Ref SpotifyWebOriginAccessControl
+        DefaultCacheBehavior:
+          TargetOriginId: SpotifyWebOrigin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+          CachedMethods:
+            - GET
+            - HEAD
+          ForwardedValues:
+            QueryString: false
+            Cookies:
+              Forward: none
+          MinTTL: 0
+          DefaultTTL: 0
+          MaxTTL: 0
+          ResponseHeadersPolicyId: !Ref SpotifyWebResponseHeadersPolicy
+        ViewerCertificate:
+          CloudFrontDefaultCertificate: true
+
+Outputs:
+  ApiUrl:
+    Description: HTTP API endpoint
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/"
+
+  WebDistributionUrl:
+    Description: CloudFront static website URL
+    Value: !Sub "https://${SpotifyWebDistribution.DomainName}/"

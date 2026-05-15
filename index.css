@@ -1,0 +1,404 @@
+/* --------------------------------------------------
+   GLOBAL RESET
+-------------------------------------------------- */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #121212 0%, #1e1e1e 100%);
+    color: white;
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    /* Reserve space for fixed header so content never clips */
+    padding-top: 190px;
+}
+
+/* --------------------------------------------------
+   HEADER
+-------------------------------------------------- */
+header {
+    background-color: #1db954;
+    color: white;
+    padding: 20px 10px;
+    text-align: center;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1001;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+}
+
+.header-top {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.header-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 1.45em;
+    white-space: nowrap;
+}
+
+/* --------------------------------------------------
+   BUTTONS
+-------------------------------------------------- */
+.button-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.period-btn {
+    background: white;
+    color: #1db954;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.25s ease;
+    font-size: 0.95em;
+}
+
+.period-btn:hover {
+    background: #1ed760;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.period-btn.active {
+    background: #1ed760;
+    color: white;
+    box-shadow: 0 0 10px rgba(30, 215, 96, 0.5);
+}
+
+/* --------------------------------------------------
+   NOW PLAYING PILL
+-------------------------------------------------- */
+.current-song-pill {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    min-width: 220px;
+    max-width: min(520px, 92vw);
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.25s ease;
+}
+
+.current-song-pill.show {
+    display: inline-flex;
+}
+
+.current-song-pill:hover {
+    background: rgba(0,0,0,0.35);
+    transform: translateY(-1px);
+}
+
+.current-song-pill img {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.current-song-copy {
+    min-width: 0;
+}
+
+.current-song-title,
+.current-song-artist {
+    display: block;
+    max-width: 430px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* --------------------------------------------------
+   MAIN
+-------------------------------------------------- */
+main {
+    padding: 20px;
+    margin-top: 0; /* header space handled by body padding-top */
+}
+
+/* --------------------------------------------------
+   HISTORY SECTION
+-------------------------------------------------- */
+.history-section {
+    margin-bottom: 30px;
+}
+
+.history-label {
+    margin-bottom: 12px;
+    font-size: 1em;
+    color: #d0f0ce;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+.history-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    max-height: calc(100vh - 260px);
+    padding-right: 8px;
+}
+
+.history-card {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    background: rgba(255,255,255,0.08);
+    border-radius: 22px;
+    padding: 16px;
+    min-height: 110px;
+    border: 1px solid rgba(255,255,255,0.15);
+    transition: all 0.25s ease;
+}
+
+.history-card img {
+    width: 110px;
+    height: 110px;
+    border-radius: 16px;
+    object-fit: cover;
+}
+
+/* prevent text overflow */
+.history-details {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.history-title,
+.history-subtitle,
+.history-album {
+    font-size: 0.9em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.history-title {
+    font-size: 1em;
+    font-weight: 700;
+}
+
+.history-meta {
+    font-size: 0.8em;
+    color: #a7e7b2;
+    margin-top: auto;
+}
+
+/* Date flag */
+.history-flag {
+    align-self: flex-start;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    color: #b3f0c9;
+    border: 1px solid rgba(255,255,255,0.12);
+    font-size: 0.8em;
+    font-weight: 700;
+    margin-left: 8px;
+}
+
+/* --------------------------------------------------
+   WRAPPED STATS
+-------------------------------------------------- */
+.stats-container {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+}
+
+.stats-bubble {
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 20px;
+    min-width: 300px;
+    max-width: 340px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.stats-bubble h2 {
+    text-align: center;
+    color: #1ed760;
+    margin-bottom: 15px;
+}
+
+/* --------------------------------------------------
+   CALENDAR MODAL
+-------------------------------------------------- */
+.calendar-modal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    z-index: 2000;
+}
+
+.calendar-modal.show {
+    display: block;
+}
+
+.calendar-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+}
+
+.calendar-modal-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(420px, 92vw);
+    transform: translate(-50%, -50%);
+    background: #181818;
+    border-radius: 18px;
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,0.18);
+}
+
+.calendar-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.calendar-close-btn {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 1.2em;
+    cursor: pointer;
+}
+
+#calendarControls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.calendar-nav-btn {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #ffffff;
+    border-radius: 999px;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+}
+
+#calendarMonthLabel {
+    font-weight: 600;
+}
+
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    font-size: 0.75em;
+    opacity: 0.8;
+    margin-bottom: 6px;
+}
+
+#calendarGrid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.calendar-day {
+    width: 100%;
+    padding-top: 100%;
+    position: relative;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    transition: transform 0.15s ease;
+}
+
+.calendar-day:hover {
+    transform: scale(1.05);
+}
+
+.calendar-day span {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    font-size: 0.7em;
+}
+
+.calendar-day-label-hours {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    font-size: 0.65em;
+}
+
+/* --------------------------------------------------
+   FOOTER
+-------------------------------------------------- */
+#siteFooter {
+    width: 100%;
+    padding: 25px 10px;
+    margin-top: 60px;
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid rgba(255,255,255,0.12);
+    text-align: center;
+    color: #b3b3b3;
+    font-size: 0.9em;
+}
+
+#siteFooter .footer-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+}
+
+#siteFooter .footer-links {
+    display: flex;
+    gap: 22px;
+}
+
+#siteFooter .footer-links a {
+    color: #1ed760;
+    text-decoration: none;
+    font-weight: 600;
+    transition: opacity 0.2s ease;
+}
+
+#siteFooter .footer-links a:hover {
+    opacity: 0.7;
+}

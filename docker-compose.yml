@@ -1,0 +1,19 @@
+version: '3.8'
+services:
+  tracker:
+    build: .
+    command: python src.py
+    env_file: .env
+    volumes:
+      - .:/app
+
+  web:
+    build: .
+    command: gunicorn --bind 0.0.0.0:5000 app:app
+    env_file: .env
+    ports:
+      - 5000:5000
+    volumes:
+      - .:/app
+    depends_on:
+      - tracker

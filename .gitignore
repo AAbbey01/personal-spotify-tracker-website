@@ -1,0 +1,43 @@
+# Ignore local environment files
+.env
+
+# Ignore test artifacts and caches
+test.py
+__pycache__/
+*.py[cod]
+*.log
+
+# Ignore generated app data
+*.csv
+history_art_cache.json
+stats_cache.json
+spotify_history.csv
+spotify_summary.csv
+spotify_daily_*.csv
+index.min.html
+app-config.json
+
+# Ignore Python environment folders
+env/
+.venv/
+venv/
+
+# IDE/editor settings
+.DS_Store
+.idea/
+.vscode/
+
+# Ignore package installation leftovers
+*dist-info/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Ignore installed packages (if installed in workspace)
+bin/
+certifi/
+charset_normalizer/
+idna/
+redis/
+requests/
+spotipy/
+urllib3/

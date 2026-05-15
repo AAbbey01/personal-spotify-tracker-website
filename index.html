@@ -1,0 +1,85 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Tracker and Database</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    <header>
+        <div class="header-top">
+            <h1>Spotify Tracker</h1>
+            <div class="header-row">
+                <div class="button-group">
+                    <button class="period-btn active" id="home-btn" onclick="goHome()">Home</button>
+                    <button class="period-btn" onclick="loadStats('daily')">Daily</button>
+                    <button class="period-btn" onclick="loadStats('weekly')">Weekly</button>
+                    <button class="period-btn" onclick="loadStats('monthly')">Monthly</button>
+                    <button class="period-btn" onclick="loadStats('yearly')">Yearly</button>
+                    <button class="period-btn" onclick="loadStats('ytd')">YTD</button>
+                    <button class="period-btn" id="calendar-btn" onclick="openCalendar()">📅</button>
+                </div>
+                <a id="currentSongPill" class="current-song-pill" title="" target="_blank" rel="noopener">
+                    <img id="currentSongArt" src="" alt="Current album art">
+                    <div class="current-song-copy">
+                        <div class="current-song-label">Now playing</div>
+                        <span id="currentSongTitle" class="current-song-title"></span>
+                        <span id="currentSongArtist" class="current-song-artist"></span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="historySection" class="history-section">
+            <div class="history-label">Recent songs</div>
+            <div id="historyStack" class="history-stack"></div>
+        </section>
+
+        <div class="header-section" id="headerSection">
+            <h2 id="periodTitle"></h2>
+            <button class="download-btn" onclick="downloadStats()">Download</button>
+        </div>
+
+        <div class="stats-container" id="statsContainer"></div>
+    </main>
+
+    <!-- Calendar Modal -->
+    <div id="calendarModal" class="calendar-modal">
+        <div class="calendar-modal-backdrop" onclick="closeCalendar()"></div>
+        <div class="calendar-modal-content">
+            <div class="calendar-modal-header">
+                <h2>Listening Calendar</h2>
+                <button class="calendar-close-btn" onclick="closeCalendar()">✕</button>
+            </div>
+            <div id="calendarControls">
+                <button class="calendar-nav-btn" onclick="prevMonth()">◀</button>
+                <span id="calendarMonthLabel"></span>
+                <button class="calendar-nav-btn" onclick="nextMonth()">▶</button>
+            </div>
+            <div class="calendar-weekdays">
+                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div id="calendarGrid"></div>
+        </div>
+    </div>
+
+    <script src="index.js"></script>
+    <footer id="siteFooter">
+    <div class="footer-content">
+        <span>© 2026 Adam’s Spotify Tracker</span>
+        <div class="footer-links">
+            <a href="https://github.com/" target="_blank">GitHub</a>
+            <a href="https://your-link-here.com" target="_blank">Portfolio</a>
+            <a href="mailto:you@example.com">Contact</a>
+        </div>
+    </div>
+    </footer>
+
+</body>
+</html>
